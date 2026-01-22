@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Online Quiz</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 0;
+}
+.header {
+    background: #003366;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+}
+.main {
+    display: flex;
+    margin: 20px;
+}
+.question-box {
+    width: 70%;
+    background: white;
+    padding: 20px;
+    border-radius: 5px;
+}
+.preview-box {
+    width: 25%;
+    margin-left: 20px;
+    background: white;
+    padding: 15px;
+    border-radius: 5px;
+}
+label {
+    display: block;
+    margin: 8px 0;
+    padding: 8px;
+    background: #f8f8f8;
+    border-radius: 4px;
+    cursor: pointer;
+}
+label:hover {
+    background: #e6f0ff;
+}
+.buttons {
+    margin-top: 15px;
+}
+button {
+    padding: 8px 15px;
+    cursor: pointer;
+}
+.preview-box button {
+    width: 40px;
+    height: 40px;
+    margin: 4px;
+    border-radius: 50%;
+    border: none;
+    background: #ccc;
+    font-weight: bold;
+}
+.preview-box button.answered {
+    background: #28a745;
+    color: white;
+}
+.preview-box button.visited {
+    background: #dc3545;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>HTML, CSS & JavaScript Quiz (30 Questions)</h2>
+    <div>Time Left: <span id="time">25:00</span></div>
+</div>
+
+<div class="main">
+    <div class="question-box">
+        <p id="question"></p>
+        <div id="options"></div>
+
+        <div class="buttons">
+            <button id="nextBtn" onclick="nextQuestion()">Next</button>
+            <button id="submitBtn" onclick="submitQuiz()" style="display:none;">Submit</button>
+        </div>
+    </div>
+
+    <div class="preview-box">
+        <h3>Preview</h3>
+        <div id="preview"></div>
+    </div>
+</div>
+
+<script>
+/* ===== 30 QUESTIONS ===== */
+let questions = [
+/* HTML */
+{q:"What does HTML stand for?",options:["Hyper Text Markup Language","High Text Machine Language","Hyperlinks Text Mark Language","None"],answer:0},
+{q:"Which tag is used for hyperlinks?",options:["link","a","href","hyper"],answer:1},
+{q:"Which tag is used to insert an image?",options:["img","image","src","pic"],answer:0},
+{q:"HTML is a ___ language.",options:["Programming","Markup","Scripting","Query"],answer:1},
+{q:"Which tag creates a line break?",options:["br","lb","break","hr"],answer:0},
+{q:"Which attribute provides image text?",options:["alt","title","src","href"],answer:0},
+{q:"Which tag is used for tables?",options:["table","tab","td","tr"],answer:0},
+{q:"Which tag is largest heading?",options:["h6","h4","h1","h3"],answer:2},
+{q:"Which tag is used for list items?",options:["ul","ol","li","list"],answer:2},
+{q:"Which tag is used for bold text?",options:["bold","b","strong","Both b & strong"],answer:3},
+
+/* CSS */
+{q:"CSS stands for?",options:["Creative Style Sheets","Cascading Style Sheets","Color Style Sheets","Computer Style Sheets"],answer:1},
+{q:"Which property changes text color?",options:["font-color","text-color","color","background"],answer:2},
+{q:"Which property sets background color?",options:["bgcolor","background","background-color","color"],answer:2},
+{q:"Which symbol is used for id selector?",options:[".","#","*","$"],answer:1},
+{q:"Which symbol is used for class selector?",options:["#",".","*","&"],answer:1},
+{q:"Which property sets font size?",options:["font","font-style","text-size","font-size"],answer:3},
+{q:"Which property aligns text?",options:["align","text-align","float","position"],answer:1},
+{q:"Which property hides element?",options:["display:none","visibility:hide","hidden","opacity:0"],answer:0},
+{q:"Which property adds space inside border?",options:["margin","padding","spacing","border-space"],answer:1},
+{q:"Which unit is relative?",options:["px","cm","em","mm"],answer:2},
+
+/* JavaScript */
+{q:"JavaScript is a ___ language.",options:["Markup","Styling","Programming","Query"],answer:2},
+{q:"Which keyword declares variable?",options:["var","int","string","float"],answer:0},
+{q:"Which symbol is assignment?",options:["==","===","=","!="],answer:2},
+{q:"Which function prints output?",options:["print()","echo()","console.log()","write()"],answer:2},
+{q:"Which operator compares value & type?",options:["==","=","===","!="],answer:2},
+{q:"Which event occurs on click?",options:["onmouseover","onload","onclick","onchange"],answer:2},
+{q:"JavaScript runs on?",options:["Server","Browser","Compiler","Database"],answer:1},
+{q:"Which keyword defines function?",options:["function","def","fun","method"],answer:0},
+{q:"Which loop runs at least once?",options:["for","while","do-while","foreach"],answer:2},
+{q:"Which data type is true/false?",options:["string","number","boolean","object"],answer:2}
+];
+
+/* ===== LOGIC ===== */
+let current = 0;
+let answers = new Array(questions.length);
+let visited = new Array(questions.length).fill(false);
+let time = 1500;
+
+function loadQuestion(i) {
+    visited[i] = true;
+
+    document.getElementById("question").innerText =
+        "Question " + (i + 1) + ": " + questions[i].q;
+
+    let html = "";
+    questions[i].options.forEach((o, idx) => {
+        html += `
+        <label>
+            <input type="radio" name="opt"
+            ${answers[i] === idx ? "checked" : ""}
+            onclick="selectAnswer(${i}, ${idx})">
+            ${o}
+        </label>`;
+    });
+    document.getElementById("options").innerHTML = html;
+
+    document.getElementById("nextBtn").style.display =
+        i === questions.length - 1 ? "none" : "inline-block";
+    document.getElementById("submitBtn").style.display =
+        i === questions.length - 1 ? "inline-block" : "none";
+
+    updatePreview();
+}
+
+function selectAnswer(q, opt) {
+    answers[q] = opt;
+    updatePreview();
+}
+
+function nextQuestion() {
+    if (current < questions.length - 1) {
+        current++;
+        loadQuestion(current);
+    }
+}
+
+function goTo(i) {
+    current = i;
+    loadQuestion(i);
+}
+
+function createPreview() {
+    let p = "";
+    for (let i = 0; i < questions.length; i++) {
+        p += `<button id="p${i}" onclick="goTo(${i})">${i + 1}</button>`;
+    }
+    document.getElementById("preview").innerHTML = p;
+}
+
+function updatePreview() {
+    for (let i = 0; i < questions.length; i++) {
+        let btn = document.getElementById("p" + i);
+        btn.className = "";
+        if (answers[i] !== undefined) btn.classList.add("answered");
+        else if (visited[i]) btn.classList.add("visited");
+    }
+}
+
+function submitQuiz() {
+    let score = 0;
+    questions.forEach((q, i) => {
+        if (answers[i] === q.answer) score++;
+    });
+    alert("Test Submitted!\nScore: " + score + "/" + questions.length);
+}
+
+function startTimer() {
+    let t = setInterval(() => {
+        time--;
+        let m = Math.floor(time / 60);
+        let s = time % 60;
+        document.getElementById("time").innerText =
+            String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+        if (time <= 0) {
+            clearInterval(t);
+            submitQuiz();
+        }
+    }, 1000);
+}
+
+createPreview();
+loadQuestion(0);
+startTimer();
+</script>
+
+</body>
+</html>
